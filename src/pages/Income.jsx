@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import StatusBadge from '../components/shared/StatusBadge';
 import { formatKWD } from '../utils/formatters';
+import { fetchIncome } from '../utils/dataService';
+import { useSupabaseData } from '../utils/useSupabaseData';
 
 const sampleIncome = [
   { id: '17163', date: '2026/05/01', employee: 'Osama', contract: '7588', amount: 50, customer: 'سعود عبدالهادي بخيت', payment: 'Bank Transfer' },
@@ -14,6 +16,8 @@ const sampleIncome = [
 export default function Income() {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
+
+  const { data: incomeData } = useSupabaseData(fetchIncome, sampleIncome);
 
   return (
     <div>
@@ -61,15 +65,15 @@ export default function Income() {
               </tr>
             </thead>
             <tbody>
-              {sampleIncome.map((d) => (
-                <tr key={d.id}>
-                  <td>{d.id}</td>
+              {incomeData.map((d) => (
+                <tr key={d.id || d.tx_id}>
+                  <td>{d.tx_id || d.id}</td>
                   <td>{d.date}</td>
-                  <td>{d.employee}</td>
-                  <td>{d.contract}</td>
+                  <td>{d.employee || '-'}</td>
+                  <td>{d.contract_no || d.contract || '-'}</td>
                   <td style={{ color: 'var(--green)', fontWeight: 700 }}>{formatKWD(d.amount)}</td>
-                  <td title={d.customer}>{d.customer.substring(0, 30)}</td>
-                  <td>{d.payment}</td>
+                  <td title={d.customer_name || d.customer || ''}>{(d.customer_name || d.customer || '').substring(0, 30)}</td>
+                  <td>{d.payment_method || d.payment}</td>
                   <td><StatusBadge status="Yes" /></td>
                 </tr>
               ))}

@@ -4,6 +4,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 import KPICard from '../components/shared/KPICard';
 import StatusBadge from '../components/shared/StatusBadge';
 import { formatKWD } from '../utils/formatters';
+import { fetchVehicles, createVehicle } from '../utils/dataService';
+import { useSupabaseData } from '../utils/useSupabaseData';
 
 // Sample data (will be replaced by Supabase queries)
 const sampleFleet = [
@@ -20,9 +22,28 @@ export default function Fleet() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [formData, setFormData] = useState({});
 
-  const filtered = sampleFleet.filter((car) => {
-    const matchSearch = (car.id + car.make + car.plate).toLowerCase().includes(search.toLowerCase());
+  const { data: fleetData, isLive, reload } = useSupabaseData(fetchVehicles, sampleFleet);
+
+  const statusCounts = fleetData.reduce((acc, car) => {
+    acc[car.status] = (acc[car.status] || 0) + 1;
+    return acc;
+  }, {});
+
+  const handleSave = async () => {
+    try {
+      await createVehicle(formData);
+      setShowForm(false);
+      setFormData({});
+      reload();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const filtered = fleetData.filter((car) => {
+    const matchSearch = ((car.id || car.car_id || '') + (car.make || '') + (car.plate || car.plate_no || '')).toLowerCase().includes(search.toLowerCase());
     const matchStatus = !statusFilter || car.status === statusFilter;
     return matchSearch && matchStatus;
   });
@@ -57,12 +78,14 @@ export default function Fleet() {
         </div>
       </div>
 
+      {isLive && <div className="alert alert-success" style={{ marginBottom: '14px' }}>🟢 {lang === 'ar' ? 'متصل بقاعدة البيانات' : 'Connected to Supabase — live data'}</div>}
+
       <div className="kpi-grid" style={{ marginBottom: '14px' }}>
-        <KPICard label={t('fleet.available')} value="2" color="green" />
-        <KPICard label={t('fleet.longTermRented')} value="81" color="yellow" />
-        <KPICard label={t('fleet.openTrip')} value="10" color="orange" />
-        <KPICard label={t('dashboard.totalFleet')} value="93" />
-        <KPICard label={t('fleet.underMaintenance')} value="0" color="red" />
+        <KPICard label={t('fleet.available')} value={String(statusCounts['Available'] || 0)} color="green" />
+        <KPICard label={t('fleet.longTermRented')} value={String(statusCounts['Rented Out'] || 0)} color="yellow" />
+        <KPICard label={t('fleet.openTrip')} value={String(statusCounts['Reserved'] || 0)} color="orange" />
+        <KPICard label={t('dashboard.totalFleet')} value={String(fleetData.length)} />
+        <KPICard label={t('fleet.underMaintenance')} value={String(statusCounts['Under Maintenance'] || 0)} color="red" />
       </div>
 
       {showForm && (
@@ -89,7 +112,7 @@ export default function Fleet() {
             </div>
           </div>
           <div className="form-actions">
-            <button className="btn btn-success">{t('fleet.saveVehicle')}</button>
+            <button className="btn btn-success" onClick={handleSave}>{t('fleet.saveVehicle')}</button>
             <button className="btn btn-outline" onClick={() => setShowForm(false)}>{t('common.cancel')}</button>
           </div>
         </div>
@@ -116,16 +139,16 @@ export default function Fleet() {
             <tbody>
               {filtered.map((car) => (
                 <tr key={car.id}>
-                  <td><strong>{car.id}</strong></td>
-                  <td>{car.make}</td>
+                  <td><strong>{car.car_id || car.id}</strong></td>
+                  <td>{car.make}{car.model ? ` ${car.model}` : ''}</td>
                   <td>{car.year}</td>
-                  <td>{car.cat}</td>
-                  <td>{car.plate}</td>
+                  <td>{car.category || car.cat}</td>
+                  <td>{car.plate_no || car.plate}</td>
                   <td><StatusBadge status={car.status} /></td>
                   <td>{car.color}</td>
-                  <td style={{ color: 'var(--green)', fontWeight: 600 }}>{formatKWD(car.revenue)}</td>
-                  <td style={{ color: 'var(--red)' }}>{formatKWD(car.maint)}</td>
-                  <td style={{ color: 'var(--dark-blue)', fontWeight: 700 }}>{formatKWD(car.net)}</td>
+                  <td style={{ color: 'var(--green)', fontWeight: 600 }}>{formatKWD(car.revenue || 0)}</td>
+                  <td style={{ color: 'var(--red)' }}>{formatKWD(car.maint || car.maintenance || 0)}</td>
+                  <td style={{ color: 'var(--dark-blue)', fontWeight: 700 }}>{formatKWD(car.net || (car.revenue || 0) - (car.maint || car.maintenance || 0))}</td>
                   <td><button className="btn btn-outline btn-sm">{t('common.edit')}</button></td>
                 </tr>
               ))}

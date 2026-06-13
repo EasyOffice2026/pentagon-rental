@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import StatusBadge from '../components/shared/StatusBadge';
 import { formatKWD } from '../utils/formatters';
+import { fetchContracts } from '../utils/dataService';
+import { useSupabaseData } from '../utils/useSupabaseData';
 
 const sampleContracts = [
   { no: '8151', name: 'عبدالله محمد العازمي', car: '90/12345', start: '2026/05/28', end: '2026/06/28', days: 30, rate: 17, total: 510, payment: 'شهري', status: 'Active' },
@@ -16,8 +18,10 @@ export default function Contracts() {
   const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
 
-  const filtered = sampleContracts.filter((c) => {
-    const matchSearch = (c.no + c.name).toLowerCase().includes(search.toLowerCase());
+  const { data: contractsData } = useSupabaseData(fetchContracts, sampleContracts);
+
+  const filtered = contractsData.filter((c) => {
+    const matchSearch = ((c.no || c.contract_no || '') + (c.name || c.customer_name || '')).toLowerCase().includes(search.toLowerCase());
     const matchStatus = !statusFilter || c.status === statusFilter;
     return matchSearch && matchStatus;
   });
@@ -97,16 +101,16 @@ export default function Contracts() {
             </thead>
             <tbody>
               {filtered.map((c) => (
-                <tr key={c.no}>
-                  <td><strong>{c.no}</strong></td>
-                  <td>{c.name}</td>
-                  <td>{c.car}</td>
-                  <td>{c.start}</td>
-                  <td>{c.end}</td>
-                  <td>{c.days}</td>
-                  <td>{formatKWD(c.rate)}</td>
-                  <td><strong>{formatKWD(c.total)}</strong></td>
-                  <td>{c.payment}</td>
+                <tr key={c.no || c.contract_no}>
+                  <td><strong>{c.contract_no || c.no}</strong></td>
+                  <td>{c.customer_name || c.name}</td>
+                  <td>{c.car_reference || c.car}</td>
+                  <td>{c.start_date || c.start}</td>
+                  <td>{c.end_date || c.end}</td>
+                  <td>{c.duration_days || c.days}</td>
+                  <td>{formatKWD(c.daily_rate || c.rate)}</td>
+                  <td><strong>{formatKWD(c.total_amount || c.total)}</strong></td>
+                  <td>{c.payment_type || c.payment}</td>
                   <td><StatusBadge status={c.status} /></td>
                   <td><button className="btn btn-outline btn-sm">{t('common.view')}</button></td>
                 </tr>

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../contexts/LanguageContext';
 import StatusBadge from '../components/shared/StatusBadge';
 import { formatKWD } from '../utils/formatters';
+import { fetchExpenses } from '../utils/dataService';
+import { useSupabaseData } from '../utils/useSupabaseData';
 
 const sampleExpenses = [
   { id: '19800', date: '2026/05/01', cat: 'Rent', cat_ar: 'إيجار مكتب', office: 'العارضية', amount: 900, vendor: 'إيجار مكتب العارضية عن شهر مايو' },
@@ -16,6 +18,8 @@ export default function Expenses() {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const [showForm, setShowForm] = useState(false);
+
+  const { data: expensesData } = useSupabaseData(fetchExpenses, sampleExpenses);
 
   return (
     <div>
@@ -64,8 +68,8 @@ export default function Expenses() {
               </tr>
             </thead>
             <tbody>
-              {sampleExpenses.map((d) => (
-                <tr key={d.id}>
+              {expensesData.map((d) => (
+                <tr key={d.id || d.tx_id}>
                   <td>{d.id}</td>
                   <td>{d.date}</td>
                   <td>{lang === 'ar' ? d.cat_ar : d.cat}</td>
