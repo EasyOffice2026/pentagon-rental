@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import StatusBadge from '../components/shared/StatusBadge';
 import { formatKWD } from '../utils/formatters';
+import { fetchBankTransactions } from '../utils/dataService';
+import { useSupabaseData } from '../utils/useSupabaseData';
 
 const sampleBank = [
   { id: 'Office Receipts', date: 'Bank Transfer', desc: '81 transactions', debit: 10182.9, credit: 10182.9, balance: 50000, matched: 'Y' },
@@ -12,6 +14,8 @@ const sampleBank = [
 
 export default function BankRecon() {
   const { t } = useTranslation();
+
+  const { data: bankData } = useSupabaseData(fetchBankTransactions, sampleBank);
 
   return (
     <div>
@@ -61,7 +65,7 @@ export default function BankRecon() {
               </tr>
             </thead>
             <tbody>
-              {sampleBank.map((d, i) => (
+              {bankData.map((d, i) => (
                 <tr key={i}>
                   <td>{d.id}</td>
                   <td>{d.date}</td>

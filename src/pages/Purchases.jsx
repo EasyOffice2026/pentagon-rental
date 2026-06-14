@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import StatusBadge from '../components/shared/StatusBadge';
 import { formatKWD } from '../utils/formatters';
+import { fetchPurchases } from '../utils/dataService';
+import { useSupabaseData } from '../utils/useSupabaseData';
 
 const samplePurchases = [
   { id: 'PUR-26-05-01', date: '2026-05-04', type: 'Vehicle Finance', desc: 'Car installment - multiple units', supplier: 'Auto Finance KW', qty: 1, unitPrice: 1400, total: 1400, status: 'Paid' },
@@ -14,6 +16,8 @@ const samplePurchases = [
 export default function Purchases() {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
+
+  const { data: purchasesData } = useSupabaseData(fetchPurchases, samplePurchases);
 
   return (
     <div>
@@ -62,7 +66,7 @@ export default function Purchases() {
               </tr>
             </thead>
             <tbody>
-              {samplePurchases.map((d) => (
+              {purchasesData.map((d) => (
                 <tr key={d.id}>
                   <td><strong>{d.id}</strong></td>
                   <td>{d.date}</td>
