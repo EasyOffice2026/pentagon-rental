@@ -6,12 +6,12 @@ import { mapExcelToDatabase, getTableName, getExpectedHeaders } from '../utils/e
 import { bulkInsert, createImportLogEntry } from '../utils/dataService';
 
 const importTypes = [
-  { key: 'fleet', en: 'Fleet / Vehicles', ar: 'الأسطول / المركبات' },
-  { key: 'contracts', en: 'Contracts', ar: 'العقود' },
-  { key: 'income', en: 'Income', ar: 'الإيرادات' },
-  { key: 'expenses', en: 'Expenses', ar: 'المصروفات' },
-  { key: 'purchases', en: 'Purchases', ar: 'المشتريات' },
-  { key: 'bank', en: 'Bank Transactions', ar: 'معاملات البنك' },
+  { key: 'fleet', en: 'Fleet / Vehicles', ar: 'الأسطول / المركبات', template: '/templates/fleet_template.xlsx' },
+  { key: 'contracts', en: 'Contracts', ar: 'العقود', template: '/templates/contracts_template.xlsx' },
+  { key: 'income', en: 'Income', ar: 'الإيرادات', template: '/templates/income_template.xlsx' },
+  { key: 'expenses', en: 'Expenses', ar: 'المصروفات', template: '/templates/expenses_template.xlsx' },
+  { key: 'purchases', en: 'Purchases', ar: 'المشتريات', template: '/templates/purchases_template.xlsx' },
+  { key: 'bank', en: 'Bank Transactions', ar: 'معاملات البنك', template: '/templates/bank_template.xlsx' },
 ];
 
 export default function ImportData() {
@@ -138,6 +138,40 @@ export default function ImportData() {
               <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('import.supportedFormats')}</p>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Download Templates */}
+      <div className="card" style={{ marginBottom: '18px' }}>
+        <div className="card-title">
+          📋 {lang === 'ar' ? 'تحميل قوالب Excel' : 'Download Excel Templates'}
+          <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 400 }}>
+            {lang === 'ar' ? 'قوالب جاهزة مع بيانات نموذجية' : 'Ready-to-use templates with sample data'}
+          </span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px' }}>
+          {importTypes.map((type) => (
+            <a
+              key={type.key}
+              href={type.template}
+              download
+              style={{
+                display: 'flex', alignItems: 'center', gap: '10px',
+                padding: '12px 16px', borderRadius: '8px',
+                border: '1px solid var(--border)', textDecoration: 'none',
+                color: 'var(--text-dark)', background: 'var(--bg-light)',
+                transition: 'all 0.2s', cursor: 'pointer',
+              }}
+              onMouseOver={(e) => { e.currentTarget.style.borderColor = 'var(--primary)'; e.currentTarget.style.background = '#eef4ff'; }}
+              onMouseOut={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg-light)'; }}
+            >
+              <span style={{ fontSize: '24px' }}>📥</span>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '13px' }}>{lang === 'ar' ? type.ar : type.en}</div>
+                <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>.xlsx</div>
+              </div>
+            </a>
+          ))}
         </div>
       </div>
 
